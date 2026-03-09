@@ -11,14 +11,14 @@ OUT_DIR = "output"
 # Texto fixo que aparece no final de todo memorial (após a descrição do perímetro)
 BOILERPLATE_FIM = (
     ", tudo em conformidade com planta e memorial descritivo assinado digitalmente "
-    "pelo Responsável Técnico Diemison Monteiro - CREA: 13588. De  Imóvel este que "
+    "pelo Responsável Técnico Diemison Monteiro - CREA: 13588. Imóvel este que "
     "faz parte de um todo maior, objeto de regularização fundiária requerido pelo "
     "Município de Manaus, através da Secretaria Municipal de Habitação e Assuntos "
     "Fundiários \u2013 SEMHAF, nos termos do art. 14, I e §1º da Lei nº 13.465/2017, "
     "consoante Certidão de Regularização Fundiária n.º 009/2025, datada de 14/08/2025, "
     "na modalidade Urbana de Interesse Social (REURB-S), destacado do todo maior "
     "devidamente registrado neste Cartório, no Livro 02 - Registro Geral, sob o nº "
-    "XXXXX, em XX/XX/2026."
+    "110.416, em 11/03/2026."
 )
 
 
