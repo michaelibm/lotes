@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de Memoriais Descritivos</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.10);
+      width: 100%;
+      max-width: 520px;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .card-header {
+      background: linear-gradient(135deg, #1a56db 0%, #0e3fa5 100%);
+      color: #fff;
+      padding: 24px 28px 20px;
+    }
+    .card-header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.18);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
+    .card-header h1 { font-size: 20px; font-weight: 700; line-height: 1.3; }
+
+    /* ── Tabs de projeto ── */
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #e5e7eb;
+      background: #f9fafb;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 13px 10px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color .15s, border-color .15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .tab-btn .tab-name { font-size: 13px; }
+    .tab-btn .tab-count {
+      font-size: 11px;
+      font-weight: 400;
+      color: #9ca3af;
+    }
+    .tab-btn.active {
+      color: #1a56db;
+      border-bottom-color: #1a56db;
+      background: #fff;
+    }
+    .tab-btn.active .tab-count { color: #1a56db; }
+
+    /* ── Body ── */
+    .card-body { padding: 28px; }
+
+    .erro {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      color: #b91c1c;
+      font-size: 13px;
+      padding: 10px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #6b7280;
+    }
+
+    input[type="text"] {
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: #111827;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      width: 100%;
+    }
+    input[type="text"]:focus {
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26,86,219,.15);
+    }
+
+    /* ── Autocomplete ── */
+    .autocomplete-wrap { position: relative; }
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: #fff;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.1);
+      z-index: 100;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+    .dropdown.open { display: block; }
+    .dropdown-item {
+      padding: 9px 13px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dropdown-item:hover, .dropdown-item.active {
+      background: #eff6ff;
+      color: #1a56db;
+    }
+    .dropdown-item .tag {
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── Botão ── */
+    .btn-gerar {
+      width: 100%;
+      background: linear-gradient(135deg, #1a56db 0%, #0e3fa5 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn-gerar:hover { opacity: .92; }
+    .btn-gerar:active { transform: scale(.98); }
+    .btn-gerar:disabled { opacity: .5; cursor: not-allowed; }
+
+    .divider { border: none; border-top: 1px solid #f3f4f6; margin: 22px 0 18px; }
+
+    .info-list { display: flex; flex-direction: column; gap: 7px; }
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .info-item .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #1a56db;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <div class="badge">Regularização Fundiária — Manaus/AM</div>
+    <h1>Gerador de Memoriais Descritivos</h1>
+  </div>
+
+  {# Tabs de projeto #}
+  {% set projeto_ativo = projeto_ativo if projeto_ativo else projetos.keys()|list|first %}
+  <div class="tabs" id="tabs">
+    {% for pid, info in projetos.items() %}
+    <button
+      type="button"
+      class="tab-btn {% if pid == projeto_ativo %}active{% endif %}"
+      data-projeto="{{ pid }}"
+    >
+      <span class="tab-name">{{ info.nome }}</span>
+      <span class="tab-count">{{ info.total }} lotes</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  <div class="card-body">
+
+    {% if erro %}
+    <div class="erro">
+      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ erro }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/gerar" id="formGerar">
+      <input type="hidden" name="projeto" id="inputProjeto" value="{{ projeto_ativo }}" />
+
+      <div class="form-row">
+        <div class="form-group autocomplete-wrap">
+          <label for="inputLote">Número do Lote</label>
+          <input type="text" id="inputLote" name="lote" placeholder="Ex: 01, 03A, 22" autocomplete="off" required />
+          <div class="dropdown" id="dropLote"></div>
+        </div>
+
+        <div class="form-group autocomplete-wrap">
+          <label for="inputQuadra">Número da Quadra</label>
+          <input type="text" id="inputQuadra" name="quadra" placeholder="Ex: 01, 118, 123" autocomplete="off" required />
+          <div class="dropdown" id="dropQuadra"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-gerar" id="btnGerar">
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        </svg>
+        Gerar Memorial (.docx)
+      </button>
+    </form>
+
+    <hr class="divider" />
+
+    <div class="info-list">
+      <div class="info-item"><div class="dot"></div>Texto gerado diretamente do PDF oficial</div>
+      <div class="info-item"><div class="dot"></div>Formatação em negrito preservada do modelo</div>
+      <div class="info-item"><div class="dot"></div>Inclui confrontações e descrição do perímetro completa</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Dados injetados pelo servidor (sem risco de parsing)
+  const todosLotes = {{ projetos | tojson }};
+
+  let projetoAtivo = document.getElementById('inputProjeto').value;
+
+  // ── Tabs ──
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      projetoAtivo = btn.dataset.projeto;
+      document.getElementById('inputProjeto').value = projetoAtivo;
+      // Limpa os campos ao trocar de projeto
+      document.getElementById('inputLote').value = '';
+      document.getElementById('inputQuadra').value = '';
+      closeDrop(document.getElementById('dropLote'));
+      closeDrop(document.getElementById('dropQuadra'));
+    });
+  });
+
+  // ── Autocomplete ──
+  function getLotesData() {
+    const lotes = (todosLotes[projetoAtivo] || {}).lotes || [];
+    return lotes.map(chave => {
+      const parts = chave.split('_');
+      return { lote: parts[0], quadra: parts[1], chave };
+    });
+  }
+
+  function filtrar(query) {
+    const q = query.toUpperCase().trim();
+    if (!q) return [];
+    return getLotesData().filter(d =>
+      d.lote.includes(q) || d.quadra.includes(q) || d.chave.includes(q)
+    ).slice(0, 15);
+  }
+
+  function closeDrop(dropEl) {
+    dropEl.classList.remove('open');
+    dropEl._idx = -1;
+  }
+
+  function setupAutocomplete(inputEl, dropEl) {
+    dropEl._idx = -1;
+
+    inputEl.addEventListener('input', () => {
+      const res = filtrar(inputEl.value);
+      renderDrop(res, dropEl);
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      const items = dropEl.querySelectorAll('.dropdown-item');
+      if (e.key === 'ArrowDown') { dropEl._idx = Math.min((dropEl._idx||0)+1, items.length-1); highlight(items, dropEl._idx); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { dropEl._idx = Math.max((dropEl._idx||0)-1, 0); highlight(items, dropEl._idx); e.preventDefault(); }
+      else if (e.key === 'Enter' && dropEl._idx >= 0) { items[dropEl._idx].click(); e.preventDefault(); }
+      else if (e.key === 'Escape') closeDrop(dropEl);
+    });
+  }
+
+  function renderDrop(lista, dropEl) {
+    dropEl._idx = -1;
+    dropEl.innerHTML = '';
+    if (!lista.length) { closeDrop(dropEl); return; }
+    lista.forEach(d => {
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.innerHTML = `<span class="tag">Q${d.quadra}</span> Lote ${d.lote}`;
+      item.addEventListener('mousedown', e => {
+        e.preventDefault();
+        document.getElementById('inputLote').value = d.lote;
+        document.getElementById('inputQuadra').value = d.quadra;
+        closeDrop(document.getElementById('dropLote'));
+        closeDrop(document.getElementById('dropQuadra'));
+      });
+      dropEl.appendChild(item);
+    });
+    dropEl.classList.add('open');
+  }
+
+  function highlight(items, idx) {
+    items.forEach((el, i) => el.classList.toggle('active', i === idx));
+  }
+
+  document.addEventListener('click', e => {
+    ['dropLote','dropQuadra'].forEach(id => {
+      const drop = document.getElementById(id);
+      const input = document.getElementById(id === 'dropLote' ? 'inputLote' : 'inputQuadra');
+      if (!input.contains(e.target) && !drop.contains(e.target)) closeDrop(drop);
+    });
+  });
+
+  setupAutocomplete(document.getElementById('inputLote'), document.getElementById('dropLote'));
+  setupAutocomplete(document.getElementById('inputQuadra'), document.getElementById('dropQuadra'));
+
+  // ── Feedback no botão ──
+  document.getElementById('formGerar').addEventListener('submit', () => {
+    const btn = document.getElementById('btnGerar');
+    btn.disabled = true;
+    btn.innerHTML = `
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           style="animation:spin 1s linear infinite">
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      Gerando...`;
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = `
+        <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        </svg>
+        Gerar Memorial (.docx)`;
+    }, 3500);
+  });
+</script>
+</body>
+</html>

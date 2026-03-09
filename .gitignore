@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+*.egg-info/
+
+# Arquivos de entrada e saída (não versionar PDFs e DOCXs gerados)
+entrada/
+modelos/
+output/
+
+# Windows
+Thumbs.db
+desktop.ini
